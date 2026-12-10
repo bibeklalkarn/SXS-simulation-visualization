@@ -4,6 +4,7 @@ import { SimulationCanvas } from "./scene/SimulationCanvas";
 import { PlaybackBar } from "./ui/PlaybackBar";
 import { TelemetryHUD } from "./ui/TelemetryHUD";
 import { SheetControls } from "./ui/SheetControls";
+import { PlotDock } from "./plots/PlotDock";
 import { useSimStore } from "@/store/useSimStore";
 
 interface Preset { id: string; label: string; blurb: string }
@@ -42,6 +43,7 @@ export function Studio() {
           <TelemetryHUD />
         </div>
         <div className="flex flex-col gap-2">
+          <PlotDock />
           <PlaybackBar />
           <p className="pointer-events-auto text-center text-[11px] text-zinc-500">
             Data: <a className="underline" href="https://data.black-holes.org">SXS Collaboration</a> (CC-BY-4.0)

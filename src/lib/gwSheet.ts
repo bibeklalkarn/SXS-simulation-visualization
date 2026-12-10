@@ -56,6 +56,21 @@ export function packSheetTextures(sim: Sim): { data: Float32Array; width: number
 
 export type Polarization = 0 | 1 | 2; // h+, hx, |h|
 
+/** Contribution of one stored mode h = a + ib to the strain at azimuth phi (negative-m part included if planar). */
+export function modeContribution(
+  a: number, b: number, [m, Ap, An]: [number, number, number, number], phi: number,
+): [number, number] {
+  const c = Math.cos(m * phi), sn = Math.sin(m * phi);
+  // A_pos * h * e^{i m phi}
+  let re = Ap * (a * c - b * sn), im = Ap * (a * sn + b * c);
+  if (An !== 0) {
+    // A_neg (-1)^l * conj(h) * e^{-i m phi} = (a - ib)(c - i sn)
+    re += An * (a * c - b * sn);
+    im += An * -(a * sn + b * c);
+  }
+  return [re, im];
+}
+
 /** Strain h = h+ - i hx at retarded time tRet and azimuth phi (equatorial plane), linear time interpolation. */
 export function strainAt(sim: Sim, tRet: number, phi: number): [number, number] {
   const f = Math.min(Math.max((tRet - sim.t0) / sim.dt, 0), sim.n - 1);
@@ -66,16 +81,8 @@ export function strainAt(sim: Sim, tRet: number, phi: number): [number, number] 
     const key = modeKey(l, m);
     const re = sim.ch[`${key}_re`], im = sim.ch[`${key}_im`];
     const a = re[i] + u * (re[i + 1] - re[i]), b = im[i] + u * (im[i + 1] - im[i]);
-    const [mm, Ap, An] = uni[s];
-    const c = Math.cos(mm * phi), sn = Math.sin(mm * phi);
-    // A_pos * h * e^{i m phi}
-    hr += Ap * (a * c - b * sn);
-    hi += Ap * (a * sn + b * c);
-    if (An !== 0) {
-      // A_neg (-1)^l * conj(h) * e^{-i m phi}  =  (a - ib)(c - i sn)
-      hr += An * (a * c - b * sn);
-      hi += An * -(a * sn + b * c);
-    }
+    const [cr, ci] = modeContribution(a, b, uni[s], phi);
+    hr += cr; hi += ci;
   });
   return [hr, -hi]; // (h+, hx) with h = h+ - i hx
 }

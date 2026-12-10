@@ -339,7 +339,9 @@ Validate against **`SXS:BBH:0305`** (and one precessing + one eccentric preset) 
 - Known/minor: HUD ω_GW reads ≈0 late in ringdown once $h_{22}$ has decayed to its memory offset; faint placeholder grid is replaced by the GW sheet in M3.
 - **M3 done:** `src/lib/gwSheet.ts` (CPU reference + texture/mode packing; $A_{\ell m}$ at $\theta=\pi/2$ verified against the `spherical` package for 9 modes), shaders in `components/scene/shaders/gwSheet.ts`, `SpacetimeSheet` (polar `RingGeometry` 384×180, 2D float textures with `texelFetch` + manual lerp, retarded-time lookup, near-zone mask, gravity wells), `SheetControls` (amplitude, speed, opacity, wells, polarization). 12 vitest tests pass. Verified in headless Chromium: quadrupole lobes in the inspiral, spiral at merger, outgoing ringdown ring.
 - Not yet done from M3's exit criteria: automated GPU-readback-vs-CPU comparison of sheet heights (needs a Playwright test with a debug probe); the 128² low-end quality tier.
-- **Next: M4** (synchronized uPlot charts).
+- **M4 done:** `lib/plotData.ts` (strain at the sheet's equatorial φ=0 observer with a mode selector, separation, Ω, spins, masses; NaN gaps outside each horizon's domain), `SyncedUPlot` (DOM playhead overlay driven by rAF — no chart redraw per frame — and pointer-capture drag-to-scrub that pauses while dragging and restores after), collapsible `PlotDock`. 17 vitest tests pass; Playwright check: dragging the strain plot moved the scene to −1083 M at 50% and −21.5 M at 93%, no console errors.
+- Gotchas: uPlot needs `null` (not `NaN`) for gaps, otherwise a series that *starts* with a gap breaks auto-range. The physical-unit ($M_\odot$) toggle for the plots is deferred to M6 with the unit scaler.
+- **Next: M5** (on-demand cloud ETL) — requires a Vercel Blob store and a Modal account (see status notes).
 
 ## 13. Open Questions (decide before/at M1)
 1. ~~Long runs~~ **Decided:** crop early inspiral (see §0). Revisit an adaptive grid only post-v1.

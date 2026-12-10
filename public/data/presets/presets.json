@@ -1,8 +1,8 @@
 [
-  {"id": "SXS:BBH:0305", "label": "GW150914-like", "blurb": "q≈1.22, mildly spinning — the first detected merger"},
-  {"id": "SXS:BBH:0327", "label": "Equal mass, non-spinning", "blurb": "The cleanest baseline"},
-  {"id": "SXS:BBH:1422", "label": "High mass ratio", "blurb": "q≈8: a small hole spirals into a large one"},
-  {"id": "SXS:BBH:4044", "label": "Strong precession", "blurb": "In-plane spins 0.95: the orbital plane wobbles"},
-  {"id": "SXS:BBH:0324", "label": "Eccentric", "blurb": "e≈0.31: plunging, elliptical orbits"},
-  {"id": "SXS:BBH:0178", "label": "Aligned spins", "blurb": "Equal mass, high aligned spin — orbital hang-up"}
+  {"id": "SXS:BBH:0305", "label": "GW150914-like", "blurb": "q≈1.22, moderate spins (0.33 and 0.44) — modelled on the first detected merger"},
+  {"id": "SXS:BBH:0389", "label": "Equal mass, non-spinning", "blurb": "q=1, χ≈0: the cleanest baseline"},
+  {"id": "SXS:BBH:3622", "label": "High mass ratio", "blurb": "q=8, non-spinning: a small hole spirals into a large one"},
+  {"id": "SXS:BBH:4044", "label": "Strong precession", "blurb": "q=1, in-plane spins 0.95: the orbital plane wobbles"},
+  {"id": "SXS:BBH:0324", "label": "Eccentric", "blurb": "e≈0.31, q≈1.22: plunging, elliptical orbits"},
+  {"id": "SXS:BBH:0178", "label": "Aligned spins", "blurb": "q=1, both spins 0.994 aligned with the orbit: orbital hang-up"}
 ]

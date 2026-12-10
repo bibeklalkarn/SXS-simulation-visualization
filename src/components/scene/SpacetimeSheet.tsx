@@ -57,7 +57,9 @@ function updateSheet(mat: THREE.ShaderMaterial, mesh: THREE.Mesh | null) {
 export function SpacetimeSheet() {
   const sim = useSimStore((st) => st.sim);
   const built = useMemo(() => (sim ? makeMaterial(sim) : null), [sim]);
-  const geometry = useMemo(() => new THREE.RingGeometry(0.01, RADIUS, 384, 180), []);
+  const lowPower = useViewStore((st) => st.lowPower);
+  // low-power tier: ~4x fewer vertices
+  const geometry = useMemo(() => (lowPower ? new THREE.RingGeometry(0.01, RADIUS, 192, 90) : new THREE.RingGeometry(0.01, RADIUS, 384, 180)), [lowPower]);
 
   useEffect(() => () => { built?.tex.forEach((t) => t.dispose()); built?.mat.dispose(); }, [built]);
   useEffect(() => () => geometry.dispose(), [geometry]);

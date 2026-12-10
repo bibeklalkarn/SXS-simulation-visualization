@@ -3,11 +3,13 @@ import { useEffect, useRef } from "react";
 import { useSimStore } from "@/store/useSimStore";
 
 const SPEEDS = [10, 25, 50, 80, 160, 320];
+const RT = [{ v: 1, label: "Real time" }, { v: 0.1, label: "1/10 real time" }];
 
 export function PlaybackBar() {
   const sim = useSimStore((s) => s.sim);
   const playing = useSimStore((s) => s.playing);
   const speed = useSimStore((s) => s.speed);
+  const rt = useSimStore((s) => s.rt);
   const range = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -51,11 +53,16 @@ export function PlaybackBar() {
       </button>
       <select
         aria-label="Playback speed"
-        value={speed}
-        onChange={(e) => st().setSpeed(parseFloat(e.target.value))}
+        value={rt !== null ? `rt:${rt}` : String(speed)}
+        onChange={(e) => {
+          const v = e.target.value;
+          if (v.startsWith("rt:")) st().setRt(parseFloat(v.slice(3)));
+          else st().setSpeed(parseFloat(v));
+        }}
         className="rounded-md bg-white/10 px-2 py-1 text-sm"
       >
-        {SPEEDS.map((v) => <option key={v} value={v} className="bg-zinc-900">{v} M/s</option>)}
+        {SPEEDS.map((v) => <option key={v} value={String(v)} className="bg-zinc-900">{v} M/s</option>)}
+        {RT.map((r) => <option key={r.v} value={`rt:${r.v}`} className="bg-zinc-900">{r.label}</option>)}
       </select>
     </div>
   );

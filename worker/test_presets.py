@@ -29,3 +29,17 @@ def test_preset(mp):
     assert abs(meta["peakMinusCommonHorizon"]) < 30
     # remnant spin in the last C sample matches the catalog value
     assert d["chiC_z"][-1] == pytest.approx(meta["remnantSpin"][2], abs=2e-3)
+
+
+def test_manifest_matches_bundles_and_labels():
+    manifest = json.loads((DIR / "presets.json").read_text())
+    ids = {m["id"] for m in manifest}
+    have = {json.loads(p.read_text())["id"] for p in metas}
+    assert ids == have, f"manifest/bundle mismatch: {ids ^ have}"
+    for m in manifest:
+        if "non-spinning" in m["label"].lower():
+            meta = json.loads((DIR / (m["id"].replace(":", "_") + ".meta.json")).read_text())
+            d = unpack(meta, (DIR / (m["id"].replace(":", "_") + ".bin")).read_bytes())
+            for h in "AB":
+                chi = np.sqrt(sum(d[f"chi{h}_{a}"][0] ** 2 for a in "xyz"))
+                assert chi < 0.01, f"{m['id']} is labelled non-spinning but |chi_{h}| = {chi:.3f}"

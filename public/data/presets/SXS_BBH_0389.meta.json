@@ -1,32 +1,32 @@
 {
  "schemaVersion": 2,
- "id": "SXS:BBH:0327",
+ "id": "SXS:BBH:0389",
  "sxsVersion": "v3.0",
  "units": "geometric, total initial Christodoulou mass M = 1",
- "t0": 1449.0,
+ "t0": 702.5,
  "dt": 0.5,
- "numSamples": 7488,
+ "numSamples": 9042,
  "truncatedStart": false,
- "tRelax": 1449.0,
- "tPeak": 5044.015212451064,
- "tCommonHorizon": 5037.352302388105,
- "idxCommonHorizon": 7177,
- "peakMinusCommonHorizon": 6.662910062958872,
- "referenceMassRatio": 0.9999980077359141,
- "referenceEccentricity": 9.6e-05,
- "remnantMass": 0.9511693239775993,
+ "tRelax": 702.5,
+ "tPeak": 5065.402686088632,
+ "tCommonHorizon": 5057.700636649588,
+ "idxCommonHorizon": 8711,
+ "peakMinusCommonHorizon": 7.702049439044458,
+ "referenceMassRatio": 0.9999998688175777,
+ "referenceEccentricity": 8.46e-05,
+ "remnantMass": 0.9516078325118866,
  "remnantSpin": [
-  -1.2471529310698853e-08,
-  9.041255255113542e-09,
-  0.6841093541916451
+  -1.4647145178427302e-09,
+  1.8175079515912904e-09,
+  0.6864225407749129
  ],
  "remnantKick": [
-  0.0012136561137151612,
-  0.00018966257212623815,
-  6.633325700580214e-08
+  1.612190477090752e-07,
+  9.31485677205469e-08,
+  5.428617684867856e-09
  ],
- "massScale": 0.9999999847696122,
- "maxChiPerp": 2.2754729097324452e-07,
+ "massScale": 1.0000000054484868,
+ "maxChiPerp": 4.3522526504014064e-08,
  "modeSymmetry": "planar",
  "modes": [
   [
@@ -79,6 +79,6 @@
  ],
  "license": "CC-BY-4.0",
  "citation": "SXS Collaboration, https://data.black-holes.org",
- "binBytes": 868608,
- "binSha256": "659dc39bab2f52659e47e8e8ff273f39aba6af1408c87ca9ddb035950e751696"
+ "binBytes": 1048872,
+ "binSha256": "2bab8387ade0d163185a2219de2f85ac5e55629f439472feda7ce936438c93ab"
 }

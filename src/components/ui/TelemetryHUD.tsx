@@ -2,10 +2,12 @@
 import { useEffect, useRef } from "react";
 import { useSimStore } from "@/store/useSimStore";
 import { liveSample as s } from "@/lib/liveSample";
+import { useViewStore } from "@/store/useViewStore";
+import { formatKm, formatSeconds, hzFromOmega, kmFromM, secondsFromM } from "@/lib/physicsUnits";
 
-const FIELDS = ["t", "phase", "sep", "fgw", "m1", "m2", "chi1", "chi2"] as const;
+const FIELDS = ["t", "tsi", "phase", "sep", "sepsi", "fgw", "fhz", "m1", "m2", "chi1", "chi2"] as const;
 const LABELS: Record<(typeof FIELDS)[number], string> = {
-  t: "t − t_peak", phase: "Phase", sep: "Separation", fgw: "ω_GW (h₂₂)",
+  t: "t − t_peak", tsi: "  (SI)", sepsi: "  (SI)", fhz: "f_GW (SI)", phase: "Phase", sep: "Separation", fgw: "ω_GW (h₂₂)",
   m1: "M_A", m2: "M_B", chi1: "|χ_A|", chi2: "|χ_B|",
 };
 
@@ -25,6 +27,10 @@ export function TelemetryHUD() {
       set("phase", s.merged ? "Merged / ringdown" : "Inspiral");
       set("sep", s.merged ? "—" : `${s.sep.toFixed(2)} M`);
       set("fgw", `${s.omegaGW.toFixed(3)} rad/M`);
+      const mass = useViewStore.getState().mass;
+      set("tsi", formatSeconds(secondsFromM(s.t - sim.meta.tPeak, mass)));
+      set("sepsi", s.merged ? "—" : formatKm(kmFromM(s.sep, mass)));
+      set("fhz", `${hzFromOmega(s.omegaGW, mass).toFixed(1)} Hz`);
       const ab = s.merged ? "—" : "";
       set("m1", ab || s.mass[0].toFixed(3));
       set("m2", ab || s.mass[1].toFixed(3));

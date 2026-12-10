@@ -46,3 +46,7 @@ worker/.venv/
 __pycache__/
 .pytest_cache/
 *.h5
+
+# playwright
+/playwright-report/
+/test-results/

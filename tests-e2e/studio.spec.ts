@@ -1,0 +1,82 @@
+import { expect, test, type Page } from "@playwright/test";
+
+// Console noise that is expected from headless software GL / three.js, not from our code.
+const IGNORED = [/THREE\.Clock/, /GL Driver Message/, /GPU stall/, /Failed to load resource.*404/];
+
+function trackErrors(page: Page) {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(`pageerror: ${e.message}`));
+  page.on("console", (m) => { if (m.type() === "error" && !IGNORED.some((re) => re.test(m.text()))) errors.push(m.text()); });
+  return errors;
+}
+const ready = (page: Page) => page.waitForFunction(() => /Separation/.test(document.body.innerText) && !/Loading simulation|Preparing/.test(document.body.innerText), null, { timeout: 60_000 });
+const hud = (page: Page) => page.evaluate(() => document.body.innerText);
+
+test("preset loads, plays and shows attribution", async ({ page }) => {
+  const errors = trackErrors(page);
+  await page.goto("/");
+  await ready(page);
+  const text = await hud(page);
+  expect(text).toContain("SXS:BBH:0305");
+  expect(text).toMatch(/CC-BY-4\.0/);
+  await expect(page.getByRole("link", { name: /citations & licenses/ })).toHaveAttribute("href", "/THIRD_PARTY_NOTICES.md");
+  await expect(page.locator("canvas").first()).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test("URL state is honoured and the notices page is served", async ({ page, request }) => {
+  await page.goto("/?sim=SXS:BBH:4044&t=0&mass=40");
+  await ready(page);
+  expect(await hud(page)).toContain("SXS:BBH:4044");
+  await expect(page.getByLabel("Preset simulation")).toHaveValue("SXS:BBH:4044");
+  expect((await request.get("/THIRD_PARTY_NOTICES.md")).ok()).toBe(true);
+});
+
+test("keyboard arrow keys step the simulation time", async ({ page }) => {
+  await page.goto("/?sim=SXS:BBH:0305&t=-500");
+  await ready(page);
+  const slider = page.getByLabel("Simulation time");
+  const t0 = Number(await slider.inputValue());
+  await page.locator("canvas").first().click({ position: { x: 700, y: 300 } });
+  await page.keyboard.press("ArrowRight");
+  await expect.poll(async () => Number(await slider.inputValue())).toBeGreaterThan(t0);
+});
+
+test("unsupported / unknown ids fail with a clear message", async ({ page }) => {
+  await page.goto("/?sim=SXS:BBH:0001");
+  await expect(page.getByRole("alert").filter({ hasText: /./ })).toContainText("not in the catalog index", { timeout: 30_000 });
+});
+
+test("catalog browser lists supported simulations and filters", async ({ page }) => {
+  await page.goto("/");
+  await ready(page);
+  await page.getByText(/Browse all SXS simulations/).click();
+  await expect(page.getByText(/\(3,\d{3} supported\)/)).toBeVisible();
+  await page.getByLabel("Search by SXS number").fill("1000");
+  await expect(page.getByRole("listitem").filter({ hasText: "1000" }).first()).toBeVisible();
+});
+
+test("signed-URL route rejects malformed requests", async ({ request }) => {
+  for (const q of ["rec=../etc&file=Lev6:Strain_N2.h5", "rec=zggft-s0306&file=Lev6:../../x", "rec=zggft-s0306&file=Lev6:Other.h5", ""]) {
+    expect((await request.get(`/api/sxs-url?${q}`)).status(), q).toBe(400);
+  }
+});
+
+// Needs network access to the SXS data host, so it only runs when E2E_NETWORK=1.
+test("downloads, converts and caches a non-preset simulation on this device", async ({ browser }) => {
+  test.skip(!process.env.E2E_NETWORK, "set E2E_NETWORK=1 to run");
+  const ctx = await browser.newContext();
+  const first = await ctx.newPage();
+  const errors = trackErrors(first);
+  await first.goto("/?sim=SXS:BBH:1000");
+  await ready(first);
+  expect(await hud(first)).toContain("SXS:BBH:1000");
+  expect(errors).toEqual([]);
+  await first.close();
+  const second = await ctx.newPage();
+  let hostRequests = 0;
+  second.on("request", (r) => { if (/osn\.mghpcc|api\/sxs-url/.test(r.url())) hostRequests++; });
+  await second.goto("/?sim=SXS:BBH:1000");
+  await ready(second);
+  expect(hostRequests).toBe(0); // served from the IndexedDB cache
+});

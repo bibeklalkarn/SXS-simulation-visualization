@@ -334,7 +334,10 @@ Validate against **`SXS:BBH:0305`** (and one precessing + one eccentric preset) 
 - **M0 done:** Next.js 16 / React 19 scaffold, R3F/drei/zustand/uplot/@vercel/blob/vitest installed, `CLAUDE.md`, contract schema + analytic fixture, CI workflow. Typecheck, lint and tests pass.
 - **M1 done:** `worker/processor.py` verified on real data; `build_catalog_index.py` (3,754 non-deprecated BBH sims, 278 KB). Presets (selected from the catalog, all pass physics tests): 0305, 0327 (equal-mass non-spinning; 0180 is *deprecated* and cannot be loaded), 1422, 4044 (precessing), 0324 (e≈0.31), 0178. Catalog index excludes deprecated sims.
 - Worker dev env: no `python3-venv` on this machine, so deps are installed with `pip --target worker/.pydeps` (gitignored); use `PYTHONPATH=worker/.pydeps`.
-- **Next: M2** (playable 3D scene).
+- **M2 done:** `sxsLoader` (Catmull–Rom sampler that never reads outside a horizon's valid range), zustand store, `SimDriver` (one clock tick + one sample per frame into a shared `liveSample`), `BlackHolePair` (Fresnel horizons, spin arrows, A+B→C cross-fade, ringdown pulse), `OrbitalTrails`, `PlaybackBar`, `TelemetryHUD`, preset picker. 8 vitest tests; typecheck/lint/build pass; verified in headless Chromium (inspiral, merger, remnant with spin arrow).
+- Note: per-frame mutation of Three objects lives in plain module-level functions (the React Compiler lint rejects mutating memoized objects inside `useFrame`).
+- Known/minor: HUD ω_GW reads ≈0 late in ringdown once $h_{22}$ has decayed to its memory offset; faint placeholder grid is replaced by the GW sheet in M3.
+- **Next: M3** (GW sheet, GLSL).
 
 ## 13. Open Questions (decide before/at M1)
 1. ~~Long runs~~ **Decided:** crop early inspiral (see §0). Revisit an adaptive grid only post-v1.

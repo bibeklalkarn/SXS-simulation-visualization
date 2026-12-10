@@ -351,3 +351,12 @@ Validate against **`SXS:BBH:0305`** (and one precessing + one eccentric preset) 
 2. **Waveform source:** extrapolated ($N=2$) vs. CCE (higher fidelity, only for a subset). Default: CCE when available, else extrapolated; record in meta.
 3. **Horizon rendering:** spheres of radius $2M_{\text{Christodoulou}}$ (simple, v2 default) vs. true apparent-horizon shapes (`AhA.dir` spherical-harmonic coefficients) — an upgrade for post-v1.
 4. **Hosting of worker:** Modal (default) vs Fly/Cloud Run if cold-start or image size is a problem.
+
+
+## Addendum: on-device pipeline (replaces the cloud ETL of M5)
+
+Decided: instead of Vercel Blob + Modal, the browser downloads Horizons/Strain/metadata directly from the SXS data host
+(only a redirect lookup runs server-side, `/api/sxs-url`), decodes and converts them in a Web Worker, and caches the
+finished ~1 MB bundle in IndexedDB. Implemented in `src/lib/sxs/`; format notes in `docs/sxs-format.md`; parity with the
+Python worker verified on SXS:BBH:0305. Catalog browser: `CatalogBrowser`. Not yet: legacy (non-`Strain_N2`) simulations
+(87 of 3754), a parity run on precessing/eccentric sims against Python, CCE waveforms.

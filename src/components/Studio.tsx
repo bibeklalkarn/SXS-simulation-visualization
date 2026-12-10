@@ -6,6 +6,7 @@ import { TelemetryHUD } from "./ui/TelemetryHUD";
 import { SheetControls } from "./ui/SheetControls";
 import { ViewControls } from "./ui/ViewControls";
 import { ShareTools } from "./ui/ShareTools";
+import { CatalogBrowser, ProcessingBanner } from "./ui/CatalogBrowser";
 import { PlotDock } from "./plots/PlotDock";
 import { AudioSync } from "./AudioSync";
 import { useSimStore } from "@/store/useSimStore";
@@ -85,6 +86,7 @@ export function Studio() {
     <div className="relative h-screen w-screen overflow-hidden bg-black text-zinc-100">
       <SimulationCanvas />
       <AudioSync />
+      <ProcessingBanner />
       <div className="pointer-events-none absolute inset-0 flex flex-col justify-between p-4">
         <div className="flex items-start justify-between gap-4">
           <div className="pointer-events-auto max-h-[calc(100vh-14rem)] max-w-sm overflow-y-auto rounded-xl border border-white/10 bg-black/60 p-4 backdrop-blur">
@@ -95,11 +97,13 @@ export function Studio() {
               onChange={(e) => useViewStore.getState().set({ simId: e.target.value })}
               className="mt-2 w-full rounded-md bg-white/10 px-2 py-1 text-sm"
             >
+              {!presets.some((p) => p.id === current) && <option value={current} className="bg-zinc-900">{current}</option>}
               {presets.map((p) => <option key={p.id} value={p.id} className="bg-zinc-900">{p.label} — {p.id.slice(4)}</option>)}
             </select>
             {blurb && <p className="mt-2 text-xs text-zinc-400">{blurb}</p>}
             {loading && <p className="mt-2 text-xs text-cyan-300">Loading simulation…</p>}
             {error && <p className="mt-2 text-xs text-red-400" role="alert">{error}</p>}
+            <CatalogBrowser />
             <ViewControls />
             <SheetControls />
             <ShareTools />

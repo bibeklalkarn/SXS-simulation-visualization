@@ -14,14 +14,38 @@ COLS = {
     "chif": lambda d: np.linalg.norm(np.stack(d["remnant_dimensionless_spin"].map(np.asarray).to_list()), axis=1),
 }
 
+NEEDED = ("Horizons.h5", "Strain_N2.h5", "metadata.json")
+
+
+def file_info(files):
+    """-> (CaltechDATA record id, highest Lev having every file the browser pipeline needs, download size in kB)
+    or (None, None, None) for legacy simulations that lack Strain_N2.h5 (not yet supported in the browser)."""
+    levs = {}
+    for name, f in (files or {}).items():
+        lev, _, base = name.partition(":")
+        if lev.startswith("Lev") and base in NEEDED:
+            levs.setdefault(int(lev[3:]), {})[base] = f
+    ok = [l for l, d in levs.items() if len(d) == len(NEEDED)]
+    if not ok:
+        return None, None, None
+    lev = max(ok)
+    d = levs[lev]
+    rec = d["Strain_N2.h5"]["link"].split("/records/")[1].split("/")[0]
+    kb = round((d["Strain_N2.h5"]["size"] + d["Horizons.h5"]["size"]) / 1e3)
+    return rec, lev, kb
+
+
 def build():
-    df = sxs.load("simulations").dataframe
+    sims = sxs.load("simulations")
+    df = sims.dataframe
     df = df[df.index.str.startswith("SXS:BBH") & df["common_horizon_time"].notna() & ~df["deprecated"].astype(bool)]
     df = df[df["reference_mass_ratio"].notna()]
     out = {"count": len(df), "ids": [i.split(":")[-1] for i in df.index]}
     for k, f in COLS.items():
         v = np.asarray(f(df), dtype=float)
         out[k] = [None if not np.isfinite(x) else round(float(x), 5) for x in v]
+    info = [file_info(sims[i].get("files")) for i in df.index]
+    out["rec"], out["lev"], out["kb"] = ([x[j] for x in info] for j in range(3))
     out["precessing"] = [bool((a or 0) > 1e-3 or (b or 0) > 1e-3) for a, b in zip(out["chi1"], out["chi2"])]
     return out
 

@@ -142,11 +142,16 @@ export function sampleAt(sim: Sim, t: number, out: Sample): Sample {
 export const bundleKey = (id: string) => id.replace(/:/g, "_");
 
 export async function loadSim(id: string, signal?: AbortSignal): Promise<Sim> {
-  const base = `/data/presets/${bundleKey(id)}`; // M5: replaced by /api/simulation/[id]
+  const base = `/data/presets/${bundleKey(id)}`;
   const metaRes = await fetch(`${base}.meta.json`, { signal });
-  if (!metaRes.ok) throw new Error(`Simulation ${id} not available (${metaRes.status})`);
-  const meta = (await metaRes.json()) as BundleMeta;
-  const binRes = await fetch(`${base}.bin`, { signal });
-  if (!binRes.ok) throw new Error(`Bundle for ${id} failed to download (${binRes.status})`);
-  return parseBundle(meta, await binRes.arrayBuffer());
+  if (metaRes.ok && (metaRes.headers.get("content-type") ?? "").includes("json")) {
+    const meta = (await metaRes.json()) as BundleMeta;
+    const binRes = await fetch(`${base}.bin`, { signal });
+    if (!binRes.ok) throw new Error(`Bundle for ${id} failed to download (${binRes.status})`);
+    return parseBundle(meta, await binRes.arrayBuffer());
+  }
+  // Not a bundled preset: download from the SXS data host and process it on this device.
+  const { loadRemoteBundle } = await import("./sxs/remote");
+  const { meta, bin } = await loadRemoteBundle(id, signal);
+  return parseBundle(meta as unknown as BundleMeta, bin);
 }

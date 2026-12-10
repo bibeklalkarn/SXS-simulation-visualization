@@ -1,0 +1,108 @@
+{
+ "schemaVersion": 2,
+ "id": "SXS:BBH:4044",
+ "sxsVersion": "v3.0",
+ "units": "geometric, total initial Christodoulou mass M = 1",
+ "t0": 5106.0,
+ "dt": 0.5,
+ "numSamples": 12334,
+ "truncatedStart": true,
+ "tRelax": 1924.5,
+ "tPeak": 11105.907264607606,
+ "tCommonHorizon": 11098.859408255941,
+ "idxCommonHorizon": 11986,
+ "peakMinusCommonHorizon": 7.04785635166445,
+ "referenceMassRatio": 0.9998910523868694,
+ "referenceEccentricity": 0.0001644,
+ "remnantMass": 0.9298762652011111,
+ "remnantSpin": [
+  -0.05693297057544226,
+  -0.12523737568079313,
+  0.8317733873571594
+ ],
+ "remnantKick": [
+  -0.0003724430022983834,
+  -0.0011619715241202087,
+  0.009092340531170987
+ ],
+ "massScale": 0.9999999169828659,
+ "maxChiPerp": 0.9435542034643405,
+ "modeSymmetry": "full",
+ "modes": [
+  [
+   2,
+   2
+  ],
+  [
+   2,
+   -2
+  ],
+  [
+   2,
+   1
+  ],
+  [
+   2,
+   -1
+  ],
+  [
+   3,
+   3
+  ],
+  [
+   3,
+   -3
+  ],
+  [
+   4,
+   4
+  ],
+  [
+   4,
+   -4
+  ]
+ ],
+ "channels": [
+  "posA_x",
+  "posA_y",
+  "posA_z",
+  "posB_x",
+  "posB_y",
+  "posB_z",
+  "posC_x",
+  "posC_y",
+  "posC_z",
+  "massA",
+  "massB",
+  "massC",
+  "chiA_x",
+  "chiA_y",
+  "chiA_z",
+  "chiB_x",
+  "chiB_y",
+  "chiB_z",
+  "chiC_x",
+  "chiC_y",
+  "chiC_z",
+  "h22_re",
+  "h22_im",
+  "h2m2_re",
+  "h2m2_im",
+  "h21_re",
+  "h21_im",
+  "h2m1_re",
+  "h2m1_im",
+  "h33_re",
+  "h33_im",
+  "h3m3_re",
+  "h3m3_im",
+  "h44_re",
+  "h44_im",
+  "h4m4_re",
+  "h4m4_im"
+ ],
+ "license": "CC-BY-4.0",
+ "citation": "SXS Collaboration, https://data.black-holes.org",
+ "binBytes": 1825432,
+ "binSha256": "2845bc73f56f694d6a5b959eeeb82f375c16233d2c8d6a8922d1b13239abb68a"
+}

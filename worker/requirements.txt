@@ -1,0 +1,6 @@
+sxs
+numpy
+scipy
+h5py
+pytest
+requests

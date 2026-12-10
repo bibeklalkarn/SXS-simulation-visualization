@@ -1,0 +1,84 @@
+{
+ "schemaVersion": 2,
+ "id": "SXS:BBH:0178",
+ "sxsVersion": "v3.0",
+ "units": "geometric, total initial Christodoulou mass M = 1",
+ "t0": 985.5,
+ "dt": 0.5,
+ "numSamples": 11554,
+ "truncatedStart": false,
+ "tRelax": 985.5,
+ "tPeak": 6443.131679190365,
+ "tCommonHorizon": 6439.509823873145,
+ "idxCommonHorizon": 10909,
+ "peakMinusCommonHorizon": 3.6218553172193424,
+ "referenceMassRatio": 1.0000000297007683,
+ "referenceEccentricity": 0.0009264,
+ "remnantMass": 0.8866887985582158,
+ "remnantSpin": [
+  1.6936564196877048e-10,
+  -1.5710282623658257e-10,
+  0.9499306125606223
+ ],
+ "remnantKick": [
+  1.2997359416008526e-07,
+  -2.5305168007914e-08,
+  3.329938166111896e-09
+ ],
+ "massScale": 0.9998056066503282,
+ "maxChiPerp": 1.76858962183825e-08,
+ "modeSymmetry": "planar",
+ "modes": [
+  [
+   2,
+   2
+  ],
+  [
+   2,
+   1
+  ],
+  [
+   3,
+   3
+  ],
+  [
+   4,
+   4
+  ]
+ ],
+ "channels": [
+  "posA_x",
+  "posA_y",
+  "posA_z",
+  "posB_x",
+  "posB_y",
+  "posB_z",
+  "posC_x",
+  "posC_y",
+  "posC_z",
+  "massA",
+  "massB",
+  "massC",
+  "chiA_x",
+  "chiA_y",
+  "chiA_z",
+  "chiB_x",
+  "chiB_y",
+  "chiB_z",
+  "chiC_x",
+  "chiC_y",
+  "chiC_z",
+  "h22_re",
+  "h22_im",
+  "h21_re",
+  "h21_im",
+  "h33_re",
+  "h33_im",
+  "h44_re",
+  "h44_im"
+ ],
+ "license": "CC-BY-4.0",
+ "citation": "SXS Collaboration, https://data.black-holes.org",
+ "binBytes": 1340264,
+ "binSha256": "9621f2fdb18bcb2313750a91ab65f0ff6ffb270dd3b4881c332adce9ed8f7434"
+}

@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SXS bundle meta v2",
+  "type": "object",
+  "required": ["schemaVersion","id","t0","dt","numSamples","tPeak","tCommonHorizon","idxCommonHorizon","modeSymmetry","modes","channels"],
+  "properties": {
+    "schemaVersion": {"const": 2},
+    "id": {"type": "string", "pattern": "^SXS:BBH:\\d{4}$"},
+    "sxsVersion": {"type": "string"},
+    "t0": {"type": "number"},
+    "dt": {"type": "number", "exclusiveMinimum": 0},
+    "numSamples": {"type": "integer", "minimum": 2, "maximum": 12800},
+    "truncatedStart": {"type": "boolean"},
+    "tRelax": {"type": "number"},
+    "tPeak": {"type": "number"},
+    "tCommonHorizon": {"type": "number"},
+    "idxCommonHorizon": {"type": "integer", "minimum": 0},
+    "modeSymmetry": {"enum": ["planar", "full"]},
+    "modes": {"type": "array", "items": {"type": "array", "items": {"type": "integer"}, "minItems": 2, "maxItems": 2}},
+    "channels": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
+    "binBytes": {"type": "integer"},
+    "binSha256": {"type": "string"}
+  }
+}

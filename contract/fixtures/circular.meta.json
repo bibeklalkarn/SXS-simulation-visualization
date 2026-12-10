@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 2,
+  "id": "SXS:BBH:0000",
+  "t0": 0.0,
+  "dt": 0.5,
+  "numSamples": 400,
+  "tPeak": 150.0,
+  "tCommonHorizon": 149.0,
+  "idxCommonHorizon": 298,
+  "modeSymmetry": "planar",
+  "modes": [
+    [
+      2,
+      2
+    ]
+  ],
+  "channels": [
+    "posA_x",
+    "posA_y",
+    "posA_z",
+    "posB_x",
+    "posB_y",
+    "posB_z",
+    "posC_x",
+    "posC_y",
+    "posC_z",
+    "massA",
+    "massB",
+    "massC",
+    "chiA_x",
+    "chiA_y",
+    "chiA_z",
+    "chiB_x",
+    "chiB_y",
+    "chiB_z",
+    "chiC_x",
+    "chiC_y",
+    "chiC_z",
+    "h22_re",
+    "h22_im"
+  ],
+  "truncatedStart": false,
+  "omega": 0.05,
+  "binBytes": 36800,
+  "binSha256": "4f57233072bdc308cde7dcb366df0cf1369150c295057a29a7bf594315b12d87"
+}

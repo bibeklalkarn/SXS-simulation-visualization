@@ -337,7 +337,9 @@ Validate against **`SXS:BBH:0305`** (and one precessing + one eccentric preset) 
 - **M2 done:** `sxsLoader` (Catmull–Rom sampler that never reads outside a horizon's valid range), zustand store, `SimDriver` (one clock tick + one sample per frame into a shared `liveSample`), `BlackHolePair` (Fresnel horizons, spin arrows, A+B→C cross-fade, ringdown pulse), `OrbitalTrails`, `PlaybackBar`, `TelemetryHUD`, preset picker. 8 vitest tests; typecheck/lint/build pass; verified in headless Chromium (inspiral, merger, remnant with spin arrow).
 - Note: per-frame mutation of Three objects lives in plain module-level functions (the React Compiler lint rejects mutating memoized objects inside `useFrame`).
 - Known/minor: HUD ω_GW reads ≈0 late in ringdown once $h_{22}$ has decayed to its memory offset; faint placeholder grid is replaced by the GW sheet in M3.
-- **Next: M3** (GW sheet, GLSL).
+- **M3 done:** `src/lib/gwSheet.ts` (CPU reference + texture/mode packing; $A_{\ell m}$ at $\theta=\pi/2$ verified against the `spherical` package for 9 modes), shaders in `components/scene/shaders/gwSheet.ts`, `SpacetimeSheet` (polar `RingGeometry` 384×180, 2D float textures with `texelFetch` + manual lerp, retarded-time lookup, near-zone mask, gravity wells), `SheetControls` (amplitude, speed, opacity, wells, polarization). 12 vitest tests pass. Verified in headless Chromium: quadrupole lobes in the inspiral, spiral at merger, outgoing ringdown ring.
+- Not yet done from M3's exit criteria: automated GPU-readback-vs-CPU comparison of sheet heights (needs a Playwright test with a debug probe); the 128² low-end quality tier.
+- **Next: M4** (synchronized uPlot charts).
 
 ## 13. Open Questions (decide before/at M1)
 1. ~~Long runs~~ **Decided:** crop early inspiral (see §0). Revisit an adaptive grid only post-v1.

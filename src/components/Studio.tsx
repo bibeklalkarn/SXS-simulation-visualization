@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { SimulationCanvas } from "./scene/SimulationCanvas";
 import { PlaybackBar } from "./ui/PlaybackBar";
 import { TelemetryHUD } from "./ui/TelemetryHUD";
+import { SheetControls } from "./ui/SheetControls";
 import { useSimStore } from "@/store/useSimStore";
 
 interface Preset { id: string; label: string; blurb: string }
@@ -36,6 +37,7 @@ export function Studio() {
             {blurb && <p className="mt-2 text-xs text-zinc-400">{blurb}</p>}
             {loading && <p className="mt-2 text-xs text-cyan-300">Loading simulation…</p>}
             {error && <p className="mt-2 text-xs text-red-400" role="alert">{error}</p>}
+            <SheetControls />
           </div>
           <TelemetryHUD />
         </div>

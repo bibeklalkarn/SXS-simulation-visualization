@@ -92,7 +92,7 @@ export function BlackHolePair() {
   return (
     <group>
       {[0, 1, 2].map((k) => (
-        <mesh key={k} ref={(el) => { meshes.current[k] = el; }} material={mats[k]} visible={false}>
+        <mesh key={k} ref={(el) => { meshes.current[k] = el; }} material={mats[k]} visible={false} renderOrder={1}>
           <sphereGeometry args={[1, 48, 32]} />
         </mesh>
       ))}

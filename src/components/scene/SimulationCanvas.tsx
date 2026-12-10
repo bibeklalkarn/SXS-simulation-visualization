@@ -6,6 +6,7 @@ import { useSimStore } from "@/store/useSimStore";
 import { SimDriver } from "./SimDriver";
 import { BlackHolePair } from "./BlackHolePair";
 import { OrbitalTrails } from "./OrbitalTrails";
+import { SpacetimeSheet } from "./SpacetimeSheet";
 import { liveSample } from "@/lib/liveSample";
 import { sampleAt, createSample } from "@/lib/sxsLoader";
 
@@ -33,9 +34,9 @@ export function SimulationCanvas() {
     >
       <color attach="background" args={["#02030a"]} />
       <Stars radius={600} depth={100} count={4000} factor={6} fade speed={0} />
-      <gridHelper args={[120, 60, "#1c2a44", "#101a2e"]} rotation={[Math.PI / 2, 0, 0]} />
       <SimDriver />
       <CameraRig />
+      <SpacetimeSheet />
       <BlackHolePair />
       <OrbitalTrails />
       <OrbitControls makeDefault enableDamping dampingFactor={0.08} minDistance={4} maxDistance={400} />

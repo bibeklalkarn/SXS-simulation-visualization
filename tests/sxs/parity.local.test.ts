@@ -6,7 +6,7 @@
  *   SXS_PARITY_H5=<Strain_N2.h5> SXS_PARITY_DIR=<dir> npx vitest run tests/sxs/parity.local.test.ts
  */
 import { existsSync, readFileSync } from "node:fs";
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 import Bunzip from "seek-bzip";
 import { decodeRpdmb, toInertialFrame, type RpdmbRaw } from "../../src/lib/sxs/rpdmb";
 
@@ -19,17 +19,23 @@ const f64 = (name: string) => {
 };
 const maxAbsDiff = (a: Float64Array, b: Float64Array) => { let m = 0; for (let i = 0; i < a.length; i++) m = Math.max(m, Math.abs(a[i] - b[i])); return m; };
 
-describe.skipIf(!enabled)("RPDMB decode vs Python sxs (real file)", async () => {
-  const h5wasm = (await import("h5wasm/node")).default;
-  await h5wasm.ready;
-  const info = JSON.parse(readFileSync(`${DIR}/info.json`, "utf8")) as { n: number; nModes: number; ellMin: number; ellMax: number };
-  const file = new h5wasm.File(H5!, "r");
-  const attrs = {
-    nTimes: Number(file.attrs.n_times.value), ellMin: Number(file.attrs.ell_min.value), ellMax: Number(file.attrs.ell_max.value),
-    shuffleWidths: Array.from(file.attrs.shuffle_widths.value as ArrayLike<number>),
-  };
-  const blob = (file.get("data") as { value: Uint8Array }).value;
+describe.skipIf(!enabled)("RPDMB decode vs Python sxs (real file)", () => {
+  let info: { n: number; nModes: number; ellMin: number; ellMax: number };
+  let attrs: { nTimes: number; ellMin: number; ellMax: number; shuffleWidths: number[] };
+  let blob: Uint8Array;
   let raw: RpdmbRaw;
+
+  beforeAll(async () => {
+    const h5wasm = (await import("h5wasm/node")).default;
+    await h5wasm.ready;
+    info = JSON.parse(readFileSync(`${DIR}/info.json`, "utf8"));
+    const file = new h5wasm.File(H5!, "r");
+    attrs = {
+      nTimes: Number(file.attrs.n_times.value), ellMin: Number(file.attrs.ell_min.value), ellMax: Number(file.attrs.ell_max.value),
+      shuffleWidths: Array.from(file.attrs.shuffle_widths.value as ArrayLike<number>),
+    };
+    blob = (file.get("data") as { value: Uint8Array }).value;
+  });
 
   it("bzip2 + unshuffle + un-XOR + un-diff reproduce Python's arrays exactly (bitwise)", () => {
     const t0 = performance.now();

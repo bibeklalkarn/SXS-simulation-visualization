@@ -13,6 +13,10 @@ export function CatalogBrowser() {
   const [qMax, setQMax] = useState(10);
   const current = useViewStore((s) => s.simId);
   const busy = useRemoteProgress((s) => s.id);
+  const lowPower = useViewStore((s) => s.lowPower);
+  const [confirmId, setConfirmId] = useState<string | null>(null);
+  // Big downloads (up to ~46 MB; decoding peaks around 350 MB of memory) ask first, sooner on phones.
+  const warnKb = lowPower ? 12_000 : 25_000;
 
   useEffect(() => { loadCatalogIndex().then(setIdx).catch((e) => setErr(String(e))); }, []);
 
@@ -55,16 +59,28 @@ export function CatalogBrowser() {
         {rows.map((i) => {
           const id = `SXS:BBH:${idx!.ids[i]}`;
           return (
-            <li key={id} className="flex items-center justify-between gap-2 border-b border-white/5 px-2 py-1">
+            <li key={id} className="flex flex-wrap items-center justify-between gap-2 border-b border-white/5 px-2 py-1">
               <span>
                 <span className="font-mono">{idx!.ids[i]}</span>{" "}
                 <span className="text-zinc-400">q={idx!.q[i]?.toFixed(2)} e={idx!.e[i]?.toFixed(3)} {idx!.precessing[i] ? "precessing" : ""} · {((idx!.kb[i] ?? 0) / 1000).toFixed(1)} MB</span>
               </span>
-              <button
-                disabled={!!busy || id === current}
-                onClick={() => useViewStore.getState().set({ simId: id })}
-                className="rounded bg-cyan-600/70 px-2 py-0.5 disabled:opacity-40"
-              >{id === current ? "Loaded" : "Load"}</button>
+              {confirmId === id ? (
+                <span className="flex items-center gap-1">
+                  <button onClick={() => { setConfirmId(null); useViewStore.getState().set({ simId: id }); }} className="rounded bg-amber-600/80 px-2 py-0.5">Download</button>
+                  <button onClick={() => setConfirmId(null)} className="rounded bg-white/10 px-2 py-0.5">Cancel</button>
+                </span>
+              ) : (
+                <button
+                  disabled={!!busy || id === current}
+                  onClick={() => ((idx!.kb[i] ?? 0) > warnKb ? setConfirmId(id) : useViewStore.getState().set({ simId: id }))}
+                  className="rounded bg-cyan-600/70 px-2 py-0.5 disabled:opacity-40"
+                >{id === current ? "Loaded" : "Load"}</button>
+              )}
+              {confirmId === id && (
+                <p className="basis-full text-amber-300">
+                  Large download ({((idx!.kb[i] ?? 0) / 1000).toFixed(0)} MB). Converting it can use several hundred MB of memory{lowPower ? ", which may be too much for this device" : ""}.
+                </p>
+              )}
             </li>
           );
         })}

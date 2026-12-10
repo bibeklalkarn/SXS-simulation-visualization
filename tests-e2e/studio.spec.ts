@@ -80,3 +80,16 @@ test("downloads, converts and caches a non-preset simulation on this device", as
   await ready(second);
   expect(hostRequests).toBe(0); // served from the IndexedDB cache
 });
+
+test("very large downloads ask for confirmation first", async ({ page }) => {
+  await page.goto("/");
+  await ready(page);
+  await page.getByText(/Browse all SXS simulations/).click();
+  await page.getByLabel("Search by SXS number").fill("2621");
+  const row = page.getByRole("listitem").filter({ hasText: "2621" }).first();
+  await row.getByRole("button", { name: "Load" }).click();
+  await expect(row).toContainText(/Large download \(46 MB\)/);
+  await row.getByRole("button", { name: "Cancel" }).click();
+  await expect(row.getByRole("button", { name: "Load" })).toBeVisible();
+  expect(await hud(page)).toContain("SXS:BBH:0305"); // nothing was loaded
+});

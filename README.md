@@ -20,3 +20,9 @@ pip install numpy scipy h5py sxs pytest && cd worker && python -m pytest
 
 ## Attribution
 Simulation data © the SXS Collaboration, licensed [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/). Please cite the SXS catalog and the papers listed with each simulation at https://data.black-holes.org.
+
+## Attribution and licenses
+
+- **Data:** [SXS Collaboration](https://data.black-holes.org) catalog, CC BY 4.0. Bundles in `public/data/` are derived from it; the SXS Collaboration does not endorse this project. Citations (catalog paper, data release, per-simulation DOIs) are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+- **Ported code:** parts of `src/lib/sxs/` are TypeScript re-implementations of the MIT-licensed `sxs`, `spherical` and `quaternionic` Python packages by Michael Boyle et al. Their notices are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+- **Libraries:** h5wasm (NIST) and HDF5 (The HDF Group), seek-bzip, and others, also listed there.

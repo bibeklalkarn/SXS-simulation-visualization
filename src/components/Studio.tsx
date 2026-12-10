@@ -110,7 +110,9 @@ export function Studio() {
           <PlotDock />
           <PlaybackBar />
           <p className="pointer-events-auto text-center text-[11px] text-zinc-500">
-            Data: <a className="underline" href="https://data.black-holes.org">SXS Collaboration</a> (CC-BY-4.0)
+            Data: <a className="underline" href="https://data.black-holes.org">SXS Collaboration</a> (CC-BY-4.0
+            {sim ? <>, <a className="underline" href={`https://doi.org/10.26138/${sim.meta.id}`}>{sim.meta.id}</a></> : null}), processed for display ·{" "}
+            <a className="underline" href="/THIRD_PARTY_NOTICES.md">citations &amp; licenses</a>
             {sim ? " · geometric units unless marked SI · drag to orbit, scroll to zoom · Space play/pause, ←/→ step, Home/End, M merger" : ""}
           </p>
         </div>

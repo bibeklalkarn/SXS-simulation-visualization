@@ -12,18 +12,20 @@ import { processSim } from "../../src/lib/sxs/process";
 const DIR = process.env.SXS_E2E_DIR, META = process.env.SXS_E2E_META;
 const ID = process.env.SXS_E2E_ID ?? "SXS:BBH:0305", LEV = process.env.SXS_E2E_LEV ?? "6";
 const KEY = ID.replace(/:/g, "_");
-const enabled = !!DIR && !!META && existsSync(`${DIR}/Lev${LEV}:Horizons.h5`) && existsSync(META);
+const PRE = LEV === "0" ? "" : `Lev${LEV}:`; // single-resolution (older) simulations have no prefix
+const REF = process.env.SXS_E2E_REF ?? "public/data/presets";
+const enabled = !!DIR && !!META && existsSync(`${DIR}/${PRE}Horizons.h5`) && existsSync(META);
 const u8 = (p: string) => new Uint8Array(readFileSync(p));
 
 describe.skipIf(!enabled)(`TS pipeline vs Python worker bundle (${ID})`, () => {
   it("reproduces the preset bundle", async () => {
     const t0 = performance.now();
-    const H = await readHorizons(u8(`${DIR}/Lev${LEV}:Horizons.h5`));
-    const h = await readStrain(u8(`${DIR}/Lev${LEV}:Strain_N2.h5`));
+    const H = await readHorizons(u8(`${DIR}/${PRE}Horizons.h5`));
+    const h = await readStrain(u8(`${DIR}/${PRE}Strain_N2.h5`));
     const { bin, meta } = await processSim(ID, "v3.0", JSON.parse(readFileSync(META!, "utf8")), H, h);
     console.log(`pipeline: ${(performance.now() - t0).toFixed(0)} ms`);
-    const ref = JSON.parse(readFileSync(`public/data/presets/${KEY}.meta.json`, "utf8"));
-    const rb = readFileSync(`public/data/presets/${KEY}.bin`);
+    const ref = JSON.parse(readFileSync(`${REF}/${KEY}.meta.json`, "utf8"));
+    const rb = readFileSync(`${REF}/${KEY}.bin`);
     const rf = new Float32Array(rb.buffer, rb.byteOffset, rb.byteLength / 4);
     const f = new Float32Array(bin.buffer, bin.byteOffset, bin.byteLength / 4);
     for (const k of ["numSamples", "t0", "dt", "idxCommonHorizon", "modeSymmetry", "truncatedStart"]) expect(meta[k], k).toEqual(ref[k]);

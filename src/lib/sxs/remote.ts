@@ -48,7 +48,7 @@ export async function loadRemoteBundle(id: string, signal?: AbortSignal): Promis
   const i = idx.ids.indexOf(id.split(":")[2]);
   if (i < 0) throw new Error(`${id} is not in the catalog index`);
   const rec = idx.rec[i], lev = idx.lev[i];
-  if (!rec || !lev) throw new Error(`${id} uses a legacy file format that the browser pipeline does not support yet`);
+  if (!rec || lev == null) throw new Error(`${id} does not have the Horizons, Strain_N2 and metadata files the browser pipeline needs`);
 
   set({ id, stage: "Starting", frac: 0 });
   const worker = new Worker(new URL("./pipeline.worker.ts", import.meta.url), { type: "module" });

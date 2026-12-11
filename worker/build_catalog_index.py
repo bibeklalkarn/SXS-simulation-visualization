@@ -18,12 +18,15 @@ NEEDED = ("Horizons.h5", "Strain_N2.h5", "metadata.json")
 
 
 def file_info(files):
-    """-> (CaltechDATA record id, highest Lev having every file the browser pipeline needs, download size in kB)
-    or (None, None, None) for legacy simulations that lack Strain_N2.h5 (not yet supported in the browser)."""
+    """-> (CaltechDATA record id, highest Lev having every file the browser pipeline needs, download size in kB).
+    Older single-resolution simulations store their files without a "LevN:" prefix; those get lev 0.
+    (None, None, None) if a needed file is missing."""
     levs = {}
     for name, f in (files or {}).items():
-        lev, _, base = name.partition(":")
-        if lev.startswith("Lev") and base in NEEDED:
+        lev, sep, base = name.partition(":")
+        if not sep:
+            lev, base = "Lev0", name
+        if lev.startswith("Lev") and lev[3:].isdigit() and base in NEEDED:
             levs.setdefault(int(lev[3:]), {})[base] = f
     ok = [l for l, d in levs.items() if len(d) == len(NEEDED)]
     if not ok:

@@ -37,10 +37,12 @@ def process(sim_id, sim=None):
     mode_pairs = [(l, m) for l in range(2, 5) for m in range(-l, l + 1)]
     power = sum(np.abs(h.data[:, h.index(l, m)]) ** 2 for l, m in mode_pairs)
     tPeak = float(h.t[np.argmax(power)])
-    start = max(tRelax, tPeak - WINDOW)
-    truncated = tPeak - WINDOW > tRelax
-    t0 = float(np.ceil(start / DT) * DT)
     tEnd = min(float(h.t[-1]), float(H.C.time[-1]))
+    # keep the whole post-peak tail; shrink the pre-peak window if both together would exceed the sample cap
+    window = min(WINDOW, (MAX_SAMPLES - 3) * DT - max(tEnd - tPeak, 0.0))
+    start = max(tRelax, tPeak - window)
+    truncated = tPeak - window > tRelax
+    t0 = float(np.ceil(start / DT) * DT)
     n = int(np.floor((tEnd - t0) / DT)) + 1
     assert n <= MAX_SAMPLES, f"{n} samples exceeds cap"
     t = t0 + DT * np.arange(n)

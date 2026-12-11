@@ -93,3 +93,12 @@ test("very large downloads ask for confirmation first", async ({ page }) => {
   await expect(row.getByRole("button", { name: "Load" })).toBeVisible();
   expect(await hud(page)).toContain("SXS:BBH:0305"); // nothing was loaded
 });
+
+test("older single-resolution simulation (files without a LevN prefix) loads", async ({ page }) => {
+  test.skip(!process.env.E2E_NETWORK, "set E2E_NETWORK=1 to run");
+  const errors = trackErrors(page);
+  await page.goto("/?sim=SXS:BBH:0069");
+  await ready(page);
+  expect(await hud(page)).toContain("SXS:BBH:0069");
+  expect(errors).toEqual([]);
+});

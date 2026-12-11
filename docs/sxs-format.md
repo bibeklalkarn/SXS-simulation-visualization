@@ -18,7 +18,7 @@ per numerical resolution ("Lev3" = coarse … "Lev6" = fine):
 
 A download link redirects (HTTP 302) to a signed, 60-second object-store URL. CaltechDATA's own response has no CORS
 headers but the object store does, so `/api/sxs-url` only resolves the redirect and the browser downloads directly.
-About 87 older catalog entries have no `Strain_N2.h5` (legacy `rhOverM_*` files) and are not supported yet.
+About 87 older single-resolution entries store the same files without the `LevN:` prefix (`Strain_N2.h5`, `Horizons.h5`, `metadata.json`); the catalog index marks them `lev: 0`.
 
 ## 2. Horizons.h5 (plain HDF5)
 

@@ -33,7 +33,7 @@ async function download(origin: string, rec: string, file: string, onBytes: (got
 self.onmessage = async (ev: MessageEvent<WorkerRequest>) => {
   const { id, version, rec, lev, origin } = ev.data;
   try {
-    const pre = `Lev${lev}:`;
+    const pre = lev > 0 ? `Lev${lev}:` : ""; // lev 0 = single-resolution simulation without a prefix
     post({ type: "progress", stage: "Downloading metadata", frac: 0.02 });
     const md = JSON.parse(new TextDecoder().decode(await download(origin, rec, `${pre}metadata.json`, () => {}))) as SxsMetadata;
     const hor = await download(origin, rec, `${pre}Horizons.h5`, (g) => post({ type: "progress", stage: `Downloading horizons (${(g / 1e6).toFixed(1)} MB)`, frac: 0.05 }));

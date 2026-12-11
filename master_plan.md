@@ -358,5 +358,4 @@ Validate against **`SXS:BBH:0305`** (and one precessing + one eccentric preset) 
 Decided: instead of Vercel Blob + Modal, the browser downloads Horizons/Strain/metadata directly from the SXS data host
 (only a redirect lookup runs server-side, `/api/sxs-url`), decodes and converts them in a Web Worker, and caches the
 finished ~1 MB bundle in IndexedDB. Implemented in `src/lib/sxs/`; format notes in `docs/sxs-format.md`; parity with the
-Python worker verified on SXS:BBH:0305. Catalog browser: `CatalogBrowser`. Not yet: legacy (non-`Strain_N2`) simulations
-(87 of 3754), a parity run on precessing/eccentric sims against Python, CCE waveforms.
+Python worker verified on SXS:BBH:0305. Catalog browser: `CatalogBrowser`. The 87 older single-resolution sims (no `LevN:` prefix) are supported too (all 3754). Not yet: a parity run on precessing/eccentric sims against Python, CCE waveforms.

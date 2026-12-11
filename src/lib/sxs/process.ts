@@ -63,10 +63,12 @@ export async function processSim(id: string, version: string, md: SxsMetadata, H
     for (const v of views) p += v.re[i] * v.re[i] + v.im[i] * v.im[i];
     if (p > best) { best = p; tPeak = h.t[i]; }
   }
-  const start = Math.max(tRelax, tPeak - WINDOW);
-  const truncated = tPeak - WINDOW > tRelax;
-  const t0 = Math.ceil(start / DT) * DT;
   const tEnd = Math.min(h.t[h.nTimes - 1], C.time[C.time.length - 1]);
+  // keep the whole post-peak tail; shrink the pre-peak window if both together would exceed the sample cap
+  const window = Math.min(WINDOW, (MAX_SAMPLES - 3) * DT - Math.max(tEnd - tPeak, 0));
+  const start = Math.max(tRelax, tPeak - window);
+  const truncated = tPeak - window > tRelax;
+  const t0 = Math.ceil(start / DT) * DT;
   const n = Math.floor((tEnd - t0) / DT) + 1;
   if (n > MAX_SAMPLES) throw new Error(`${n} samples exceeds cap ${MAX_SAMPLES}`);
   const t = new Float64Array(n).map((_, i) => t0 + DT * i);

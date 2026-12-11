@@ -102,3 +102,27 @@ test("older single-resolution simulation (files without a LevN prefix) loads", a
   expect(await hud(page)).toContain("SXS:BBH:0069");
   expect(errors).toEqual([]);
 });
+
+test("SI toggle relabels the plots and scrubbing still maps to the same simulation time", async ({ page }) => {
+  await page.goto("/?sim=SXS:BBH:0305&t=-300");
+  await ready(page);
+  const slider = page.getByLabel("Simulation time");
+  const plot = page.locator(".u-over").first();
+  const clickAt = async () => {
+    const box = (await plot.boundingBox())!; // re-measured: SI mode adds a y-axis title, which narrows the plot area
+    await page.mouse.click(box.x + box.width * 0.3, box.y + box.height / 2);
+    return Number(await slider.inputValue());
+  };
+  const tGeometric = await clickAt();
+
+  await page.getByRole("button", { name: /^SI \(/ }).click();
+  await expect(page.getByText(/Physical units for a 65 M☉ total mass/)).toBeVisible();
+  await expect(page.getByText(/separation d \(km\)/)).toBeVisible();
+  await expect(page.getByText(/f_orb \(Hz\)/)).toBeVisible();
+  await expect(page.getByText(/M_A \(M☉\)/)).toBeVisible(); // axis titles are drawn on the canvas, so check the legends
+  const tSI = await clickAt();
+  expect(Math.abs(tSI - tGeometric)).toBeLessThan(2); // same fraction of the time axis -> same simulation time (in M)
+
+  await page.getByRole("button", { name: "Geometric (M)" }).click();
+  await expect(page.getByText(/separation d \(M\)/)).toBeVisible();
+});

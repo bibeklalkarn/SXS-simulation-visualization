@@ -10,6 +10,7 @@ interface ViewState {
   pol: Polarization;
   well: number;     // gravity-well depth
   mass: number;     // total mass in solar masses (physical-unit scaler)
+  plotSI: boolean;  // plots in physical units (ms, km, Hz, M☉) instead of geometric (M)
   cam: CamMode;
   lowPower: boolean;
   sound: boolean;
@@ -20,6 +21,6 @@ interface ViewState {
 
 export const useViewStore = create<ViewState>((set) => ({
   sheet: true, amp: 90, speed: 1, opacity: 0.9, pol: 0, well: 1.6,
-  mass: 65, cam: "free", lowPower: false, sound: false, simId: "SXS:BBH:0305", ready: false,
+  mass: 65, plotSI: false, cam: "free", lowPower: false, sound: false, simId: "SXS:BBH:0305", ready: false,
   set: (p) => set(p),
 }));

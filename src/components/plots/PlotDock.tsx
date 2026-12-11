@@ -1,8 +1,9 @@
 "use client";
-import { useMemo, useState } from "react";
+import { useDeferredValue, useMemo, useState } from "react";
 import { useSimStore } from "@/store/useSimStore";
 import { SyncedUPlot } from "./SyncedUPlot";
-import { modeChoices, orbitSeries, spinMassSeries, strainSeries, timeAxis, type Series } from "@/lib/plotData";
+import { useViewStore } from "@/store/useViewStore";
+import { modeChoices, orbitSeries, plotUnits, spinMassSeries, STRAIN_DISTANCE_MPC, strainPanel, timeAxis } from "@/lib/plotData";
 
 function Legend({ items }: { items: { label: string; color: string; dash?: boolean }[] }) {
   return (
@@ -34,30 +35,40 @@ export function PlotDock() {
   const [open, setOpen] = useState(true);
   const [mode, setMode] = useState("total");
 
-  const x = useMemo(() => (sim ? timeAxis(sim) : null), [sim]);
+  const si = useViewStore((s) => s.plotSI);
+  const massNow = useViewStore((s) => s.mass);
+  const mass = useDeferredValue(massNow); // don't rebuild the charts on every slider tick
+  const u = useMemo(() => plotUnits(si, mass), [si, mass]);
+
+  const x = useMemo(() => (sim ? timeAxis(sim, u) : null), [sim, u]);
   const choices = useMemo(() => (sim ? modeChoices(sim) : []), [sim]);
-  const strain = useMemo<Series[]>(() => {
-    if (!sim) return [];
-    const c = choices.find((m) => m.key === mode) ?? choices[0];
-    const { hp, hx } = strainSeries(sim, c);
-    return [
-      { label: "r·h₊ / M", color: "#4dd0ff", data: hp, axis: "y" },
-      { label: "r·h× / M", color: "#ff5cb8", data: hx, axis: "y" },
-    ];
-  }, [sim, choices, mode]);
-  const orbit = useMemo(() => (sim ? orbitSeries(sim) : []), [sim]);
-  const spins = useMemo(() => (sim ? spinMassSeries(sim) : []), [sim]);
+  const strain = useMemo(() => (sim ? strainPanel(sim, choices.find((m) => m.key === mode) ?? choices[0], u) : []), [sim, choices, mode, u]);
+  const orbit = useMemo(() => (sim ? orbitSeries(sim, u) : []), [sim, u]);
+  const spins = useMemo(() => (sim ? spinMassSeries(sim, u) : []), [sim, u]);
 
   if (!sim || !x) return null;
   return (
     <div className="pointer-events-auto flex flex-col gap-1">
-      <button
-        onClick={() => setOpen((o) => !o)}
-        aria-expanded={open}
-        className="self-end rounded-md bg-black/60 px-3 py-1 text-xs text-zinc-300 backdrop-blur hover:bg-white/10"
-      >
-        {open ? "Hide plots ▾" : "Show plots ▴"}
-      </button>
+      <div className="flex items-center gap-2 self-end">
+        {open && (
+          <div role="group" aria-label="Plot units" className="flex overflow-hidden rounded-md bg-black/60 text-xs backdrop-blur">
+            {([false, true] as const).map((v) => (
+              <button
+                key={String(v)} aria-pressed={si === v}
+                onClick={() => useViewStore.getState().set({ plotSI: v })}
+                className={`px-3 py-1 ${si === v ? "bg-cyan-700/60 text-white" : "text-zinc-300 hover:bg-white/10"}`}
+              >{v ? `SI (${mass} M☉)` : "Geometric (M)"}</button>
+            ))}
+          </div>
+        )}
+        <button
+          onClick={() => setOpen((o) => !o)}
+          aria-expanded={open}
+          className="rounded-md bg-black/60 px-3 py-1 text-xs text-zinc-300 backdrop-blur hover:bg-white/10"
+        >
+          {open ? "Hide plots ▾" : "Show plots ▴"}
+        </button>
+      </div>
       {open && (
         <div className="grid grid-cols-1 gap-2 rounded-xl bg-black/30 backdrop-blur md:grid-cols-3">
           <Panel
@@ -69,20 +80,20 @@ export function PlotDock() {
               </select>
             }
           >
-            <SyncedUPlot x={x} series={strain} tPeak={sim.meta.tPeak} />
+            <SyncedUPlot x={x} series={strain} tPeak={sim.meta.tPeak} tScale={u.t} xLabel={u.tLabel} yLabel={u.si ? u.strainLabel : undefined} />
             <Legend items={strain} />
           </Panel>
           <Panel title="Orbital dynamics">
-            <SyncedUPlot x={x} series={orbit} tPeak={sim.meta.tPeak} />
+            <SyncedUPlot x={x} series={orbit} tPeak={sim.meta.tPeak} tScale={u.t} xLabel={u.tLabel} />
             <Legend items={orbit} />
           </Panel>
           <Panel title="Spins & masses">
-            <SyncedUPlot x={x} series={spins} tPeak={sim.meta.tPeak} />
+            <SyncedUPlot x={x} series={spins} tPeak={sim.meta.tPeak} tScale={u.t} xLabel={u.tLabel} />
             <Legend items={spins} />
           </Panel>
         </div>
       )}
-      <p className="text-right text-[10px] text-zinc-500">Horizontal axis: t − t_peak (M). Drag on any plot to scrub. Waveform: equatorial observer, φ = 0.</p>
+      <p className="text-right text-[10px] text-zinc-500">{si ? `Physical units for a ${mass} M☉ total mass; strain at ${STRAIN_DISTANCE_MPC} Mpc.` : "Geometric units (G = c = 1, M = total mass)."} Drag on any plot to scrub. Waveform: equatorial observer, φ = 0.</p>
     </div>
   );
 }

@@ -9,6 +9,9 @@ interface Props {
   x: Float64Array;           // t - t_peak
   series: Series[];
   tPeak: number;
+  /** x values are (t - t_peak) * tScale; the playhead and scrubbing convert back to simulation time. */
+  tScale?: number;
+  xLabel?: string;
   height?: number;
   yLabel?: string;
   y2Label?: string;
@@ -17,7 +20,7 @@ interface Props {
 const AXIS = { stroke: "#9ca3af", grid: { stroke: "rgba(255,255,255,0.07)", width: 1 }, ticks: { stroke: "rgba(255,255,255,0.15)", width: 1 } };
 
 /** uPlot panel with a 60 FPS playhead (DOM overlay, no chart redraw) and drag-to-scrub. */
-export function SyncedUPlot({ x, series, tPeak, height = 160, yLabel, y2Label }: Props) {
+export function SyncedUPlot({ x, series, tPeak, tScale = 1, xLabel, height = 160, yLabel, y2Label }: Props) {
   const host = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -32,7 +35,7 @@ export function SyncedUPlot({ x, series, tPeak, height = 160, yLabel, y2Label }:
       select: { show: false, left: 0, top: 0, width: 0, height: 0 },
       scales: { x: { time: false }, y: { auto: true }, y2: { auto: true } },
       axes: [
-        { ...AXIS, size: 26, font: "10px sans-serif" },
+        { ...AXIS, size: xLabel ? 38 : 26, font: "10px sans-serif", label: xLabel, labelFont: "10px sans-serif", labelSize: 12 },
         { ...AXIS, scale: "y", size: 46, font: "10px sans-serif", label: yLabel, labelFont: "10px sans-serif", labelSize: 14 },
         ...(hasY2 ? [{ ...AXIS, scale: "y2", side: 1, size: 46, font: "10px sans-serif", grid: { show: false }, label: y2Label, labelFont: "10px sans-serif", labelSize: 14 }] : []),
       ],
@@ -57,7 +60,7 @@ export function SyncedUPlot({ x, series, tPeak, height = 160, yLabel, y2Label }:
     let raf = 0;
     const loop = () => {
       raf = requestAnimationFrame(loop);
-      const left = u.valToPos(useSimStore.getState().time - tPeak, "x");
+      const left = u.valToPos((useSimStore.getState().time - tPeak) * tScale, "x");
       const w = u.over.clientWidth;
       head.style.display = left >= 0 && left <= w ? "block" : "none";
       head.style.left = `${left}px`;
@@ -68,7 +71,7 @@ export function SyncedUPlot({ x, series, tPeak, height = 160, yLabel, y2Label }:
     let dragging = false, wasPlaying = false;
     const seek = (e: PointerEvent) => {
       const px = e.clientX - u.over.getBoundingClientRect().left;
-      useSimStore.getState().setTime(u.posToVal(px, "x") + tPeak);
+      useSimStore.getState().setTime(u.posToVal(px, "x") / tScale + tPeak);
     };
     const down = (e: PointerEvent) => {
       dragging = true;
@@ -96,7 +99,7 @@ export function SyncedUPlot({ x, series, tPeak, height = 160, yLabel, y2Label }:
       ro.disconnect();
       u.destroy();
     };
-  }, [x, series, tPeak, height, yLabel, y2Label]);
+  }, [x, series, tPeak, tScale, xLabel, height, yLabel, y2Label]);
 
   return <div ref={host} className="w-full" />;
 }

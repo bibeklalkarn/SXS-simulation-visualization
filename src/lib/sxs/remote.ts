@@ -20,7 +20,7 @@ export const useRemoteProgress = create<{ id: string | null; stage: string; frac
 
 // ---- IndexedDB cache of finished bundles (they are small: ~1-2 MB) ----
 const DB = "sxs-bundles", STORE = "bundles", SCHEMA = 2;
-const key = (id: string) => `${id}|v${SCHEMA}`;
+const key = (id: string) => `${id}|v${SCHEMA}|m8`; // m8: 8 stored modes for planar sims (3D pattern)
 function idb(): Promise<IDBDatabase> {
   return new Promise((res, rej) => {
     const r = indexedDB.open(DB, 1);

@@ -9,8 +9,10 @@ export const DT = 0.5;
 export const WINDOW = 6000;
 export const MAX_SAMPLES = 12800;
 export const PRECESSION_CHI_PERP = 1e-3;
-const MODES_PLANAR: [number, number][] = [[2, 2], [2, 1], [3, 3], [4, 4]];
-const MODES_FULL: [number, number][] = MODES_PLANAR.flatMap(([l, m]) => [[l, m], [l, -m]] as [number, number][]);
+// Planar sims store m>0 only (h_{l,-m} is rebuilt at render time), so these 8 act as 16 for the 3D radiation pattern.
+const MODES_PLANAR: [number, number][] = [[2, 2], [2, 1], [3, 3], [3, 2], [4, 4], [4, 3], [5, 5], [3, 1]];
+// Precessing sims need both signs of m: 4 (l,|m|) pairs fit the 8-slot GPU limit and the 2 MB bundle budget.
+const MODES_FULL: [number, number][] = ([[2, 2], [2, 1], [3, 3], [4, 4]] as [number, number][]).flatMap(([l, m]) => [[l, m], [l, -m]] as [number, number][]);
 
 export interface SxsMetadata {
   common_horizon_time: number; relaxation_time: number;

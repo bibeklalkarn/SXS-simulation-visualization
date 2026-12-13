@@ -150,3 +150,25 @@ for (const [sim, tOff] of [["SXS:BBH:0305", 0], ["SXS:BBH:4044", 0]] as const) {
     for (const o of out) expect(o.err, JSON.stringify(o)).toBeLessThanOrEqual(1e-3 * peak);
   });
 }
+
+// The 3D shell shader at off-equatorial directions (poles, mid-latitudes, both hemispheres) must match volumeWave().
+for (const sim of ["SXS:BBH:0305", "SXS:BBH:4044"]) {
+  test(`3D wave-field shader matches the CPU reference off the orbital plane (${sim})`, async ({ page }) => {
+    await page.goto(`/?sim=${sim}&probe=1`);
+    await ready(page);
+    await page.waitForFunction(() => typeof window.__probeVolume === "function");
+    const out = await page.evaluate(() => {
+      const dirs: [number, number][] = [[0, 0], [Math.PI, 1], [0.2, 2], [Math.PI - 0.3, 4]];
+      for (let i = 0; i < 100; i++) dirs.push([Math.acos(1 - 2 * ((i + 0.5) / 100)), i * 2.399963]); // Fibonacci sphere
+      const { t0, tPeak } = window.__probeVolume!(dirs, 30, 0, 0);
+      const times = [t0 + 30, t0 + 400, tPeak - 600, tPeak - 100, tPeak, tPeak + 60, tPeak + 300];
+      return [0, 1, 2].flatMap((pol) => [14, 30, 90].flatMap((r) => times.map((t) => {
+        const o = window.__probeVolume!(dirs, r, t, pol as 0 | 1 | 2);
+        return { pol, r, t, scale: Math.max(...o.cpu.map(Math.abs)), err: Math.max(...o.gpu.map((g, i) => Math.abs(g - o.cpu[i]))) };
+      })));
+    });
+    const peak = Math.max(...out.map((o) => o.scale));
+    expect(peak).toBeGreaterThan(0);
+    for (const o of out) expect(o.err, JSON.stringify(o)).toBeLessThanOrEqual(1e-3 * peak);
+  });
+}

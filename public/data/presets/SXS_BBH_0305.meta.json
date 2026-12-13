@@ -42,8 +42,24 @@
    3
   ],
   [
+   3,
+   2
+  ],
+  [
    4,
    4
+  ],
+  [
+   4,
+   3
+  ],
+  [
+   5,
+   5
+  ],
+  [
+   3,
+   1
   ]
  ],
  "channels": [
@@ -74,11 +90,19 @@
   "h21_im",
   "h33_re",
   "h33_im",
+  "h32_re",
+  "h32_im",
   "h44_re",
-  "h44_im"
+  "h44_im",
+  "h43_re",
+  "h43_im",
+  "h55_re",
+  "h55_im",
+  "h31_re",
+  "h31_im"
  ],
  "license": "CC-BY-4.0",
  "citation": "SXS Collaboration, https://data.black-holes.org",
- "binBytes": 572808,
- "binSha256": "b1fb268fce71c1150660b3aaecbfada7b48307d6255f82d9d5a00e74c11088e4"
+ "binBytes": 730824,
+ "binSha256": "df2883e96605522f1a966dc90710e906bfc3c891931d516aa49a92cf52fd831d"
 }

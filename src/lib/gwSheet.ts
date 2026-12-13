@@ -5,35 +5,63 @@ const fact = (n: number) => { let f = 1; for (let i = 2; i <= n; i++) f *= i; re
 const binom = (n: number, k: number) => (k < 0 || k > n ? 0 : fact(n) / (fact(k) * fact(n - k)));
 
 /**
- * Real amplitude A_lm such that  {}_{-2}Y_lm(pi/2, phi) = A_lm * exp(i m phi)
- * (Goldberg et al. convention, as used by sxs / spherical_functions).
- * At theta = pi/2: sin^{2l}(theta/2) = 2^-l and cot(theta/2) = 1.
+ * Real amplitude A_lm(theta) such that  {}_{-2}Y_lm(theta, phi) = A_lm(theta) * exp(i m phi)
+ * (Goldberg et al. convention, as used by sxs / spherical_functions; theta from the +z axis).
+ * Writing sin^{2l}(t/2) cot^{e}(t/2) = sin^{2l-e} cos^{e} (e = 2r+s-m >= 0 for s = -2) keeps it finite at the poles.
  */
-export function ylmEquatorial(l: number, m: number): number {
+export function ylmAmp(l: number, m: number, theta: number): number {
   const s = -2;
   const pre = Math.sqrt((fact(l + m) * fact(l - m) * (2 * l + 1)) / (4 * Math.PI * fact(l + s) * fact(l - s)));
+  const sn = Math.sin(theta / 2), cs = Math.cos(theta / 2);
   let sum = 0;
   for (let r = Math.max(0, m - s); r <= Math.min(l - s, l + m); r++) {
-    sum += binom(l - s, r) * binom(l + s, r + s - m) * ((l - r - s) % 2 === 0 ? 1 : -1);
+    const e = 2 * r + s - m;
+    const sinPow = 2 * l - e;
+    // 0^0 = 1 in JS, which is what we want at the poles
+    sum += binom(l - s, r) * binom(l + s, r + s - m) * ((l - r - s) % 2 === 0 ? 1 : -1) * Math.pow(sn, sinPow) * Math.pow(cs, e);
   }
-  return (m % 2 === 0 ? 1 : -1) * pre * Math.pow(2, -l) * sum;
+  return (m % 2 === 0 ? 1 : -1) * pre * sum;
 }
+
+/** {}_{-2}Y_lm on the orbital-plane equator (theta = pi/2). */
+export const ylmEquatorial = (l: number, m: number) => ylmAmp(l, m, Math.PI / 2);
 
 export const SHEET_TEX_WIDTH = 4096;
 export const MAX_SLOTS = 8;
 
 const modeKey = (l: number, m: number) => `h${l}${m < 0 ? "m" : ""}${Math.abs(m)}`;
 
-/** Per-slot uniform (m, A_pos, A_neg*(-1)^l, active). Planar sims reconstruct -m from symmetry. */
-export function modeUniforms(sim: Sim): [number, number, number, number][] {
+/** Per-slot (m, A_pos, A_neg*(-1)^l, active) at polar angle theta. Planar sims reconstruct -m from symmetry. */
+export function modeAmps(sim: Sim, theta: number): [number, number, number, number][] {
   const out: [number, number, number, number][] = [];
   const planar = sim.meta.modeSymmetry === "planar";
   for (const [l, m] of sim.meta.modes) {
-    const neg = planar && m > 0 ? ylmEquatorial(l, -m) * (l % 2 === 0 ? 1 : -1) : 0;
-    out.push([m, ylmEquatorial(l, m), neg, 1]);
+    const neg = planar && m > 0 ? ylmAmp(l, -m, theta) * (l % 2 === 0 ? 1 : -1) : 0;
+    out.push([m, ylmAmp(l, m, theta), neg, 1]);
   }
   if (out.length > MAX_SLOTS) throw new Error("too many modes for the GW sheet");
   while (out.length < MAX_SLOTS) out.push([0, 0, 0, 0]);
+  return out;
+}
+
+/** Equatorial (theta = pi/2) slots: the sheet's uniforms. */
+export const modeUniforms = (sim: Sim) => modeAmps(sim, Math.PI / 2);
+
+/**
+ * Per-vertex angular factors for the 3D wave field: 4 vec4 per vertex, vec4 k = (Ap, An) of slot 2k and of slot 2k+1,
+ * with the `active` flag folded in (inactive slots are zero). Rings of equal theta share one evaluation.
+ */
+export function packAngular(sim: Sim, thetas: ArrayLike<number>): Float32Array[] {
+  const out = [0, 1, 2, 3].map(() => new Float32Array(thetas.length * 4));
+  const cache = new Map<number, [number, number, number, number][]>();
+  for (let v = 0; v < thetas.length; v++) {
+    let a = cache.get(thetas[v]);
+    if (!a) { a = modeAmps(sim, thetas[v]); cache.set(thetas[v], a); }
+    for (let k = 0; k < 4; k++) {
+      const p = a[2 * k], q = a[2 * k + 1];
+      out[k].set([p[1] * p[3], p[2] * p[3], q[1] * q[3], q[2] * q[3]], 4 * v);
+    }
+  }
   return out;
 }
 
@@ -71,12 +99,12 @@ export function modeContribution(
   return [re, im];
 }
 
-/** Strain h = h+ - i hx at retarded time tRet and azimuth phi (equatorial plane), linear time interpolation. */
-export function strainAt(sim: Sim, tRet: number, phi: number): [number, number] {
+/** Strain h = h+ - i hx at retarded time tRet in direction (theta, phi), linear time interpolation. */
+export function strainDir(sim: Sim, tRet: number, theta: number, phi: number): [number, number] {
   const f = Math.min(Math.max((tRet - sim.t0) / sim.dt, 0), sim.n - 1);
   const i = Math.min(Math.floor(f), sim.n - 2), u = f - i;
   let hr = 0, hi = 0;
-  const uni = modeUniforms(sim);
+  const uni = modeAmps(sim, theta);
   sim.meta.modes.forEach(([l, m], s) => {
     const key = modeKey(l, m);
     const re = sim.ch[`${key}_re`], im = sim.ch[`${key}_im`];
@@ -87,15 +115,23 @@ export function strainAt(sim: Sim, tRet: number, phi: number): [number, number] 
   return [hr, -hi]; // (h+, hx) with h = h+ - i hx
 }
 
+/** Equatorial-plane strain (the sheet's observer). */
+export const strainAt = (sim: Sim, tRet: number, phi: number) => strainDir(sim, tRet, Math.PI / 2, phi);
+
 export interface SheetParams { amp: number; speed: number; pol: Polarization; inner: number }
+
+const smooth = (a: number, b: number, v: number) => { const s = Math.min(Math.max((v - a) / (b - a), 0), 1); return s * s * (3 - 2 * s); };
+
+/** Wave amplitude at radius r in direction (theta, phi) at simulation time t (CPU reference for the 3D shells). */
+export function volumeWave(sim: Sim, t: number, r: number, theta: number, phi: number, p: SheetParams): number {
+  const tRet = t - r / p.speed;
+  if (tRet < sim.t0) return 0;
+  const [hp, hx] = strainDir(sim, tRet, theta, phi);
+  const val = p.pol === 0 ? hp : p.pol === 1 ? hx : Math.hypot(hp, hx);
+  return p.amp * val * smooth(sim.t0, sim.t0 + 60, tRet) * (smooth(p.inner * 0.5, p.inner * 1.5, r) / Math.max(r, p.inner));
+}
 
 /** Wave part of the sheet height at (x, y) at simulation time t (no gravity wells). */
 export function sheetWave(sim: Sim, t: number, x: number, y: number, p: SheetParams): number {
-  const r = Math.hypot(x, y), phi = Math.atan2(y, x);
-  const tRet = t - r / p.speed;
-  if (tRet < sim.t0) return 0;
-  const ss = (a: number, b: number, v: number) => { const s = Math.min(Math.max((v - a) / (b - a), 0), 1); return s * s * (3 - 2 * s); };
-  const [hp, hx] = strainAt(sim, tRet, phi);
-  const val = p.pol === 0 ? hp : p.pol === 1 ? hx : Math.hypot(hp, hx);
-  return p.amp * val * ss(sim.t0, sim.t0 + 60, tRet) * (ss(p.inner * 0.5, p.inner * 1.5, r) / Math.max(r, p.inner));
+  return volumeWave(sim, t, Math.hypot(x, y), Math.PI / 2, Math.atan2(y, x), p);
 }

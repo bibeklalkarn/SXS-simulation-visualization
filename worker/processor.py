@@ -10,8 +10,11 @@ DT = 0.5
 WINDOW = 6000.0          # max inspiral (M) kept before the waveform peak
 MAX_SAMPLES = 12800
 PRECESSION_CHI_PERP = 1e-3
-MODES_PLANAR = [(2, 2), (2, 1), (3, 3), (4, 4)]
-MODES_FULL = [(l, s * m) for l, m in MODES_PLANAR for s in (1, -1)]
+# Planar (equatorially symmetric) sims store m>0 only; h_{l,-m} = (-1)^l conj(h_lm) is rebuilt at render time, so these
+# 8 stored modes act as 16. More modes = more faithful out-of-plane (3D) radiation pattern.
+MODES_PLANAR = [(2, 2), (2, 1), (3, 3), (3, 2), (4, 4), (4, 3), (5, 5), (3, 1)]
+# Precessing sims need both signs of m stored; the 8-slot GPU limit and the 2 MB bundle budget keep this at 4 (l,|m|) pairs.
+MODES_FULL = [(l, s * m) for l, m in [(2, 2), (2, 1), (3, 3), (4, 4)] for s in (1, -1)]
 
 
 def _arr(ts):

@@ -10,6 +10,7 @@ import { BlackHolePair } from "./BlackHolePair";
 import { OrbitalTrails } from "./OrbitalTrails";
 import { SpacetimeSheet } from "./SpacetimeSheet";
 import { SheetProbe } from "./SheetProbe";
+import { WaveVolume } from "./WaveVolume";
 import { liveSample } from "@/lib/liveSample";
 import { sampleAt, createSample } from "@/lib/sxsLoader";
 import { captureApi } from "@/lib/capture";
@@ -130,6 +131,7 @@ export function SimulationCanvas() {
       <CaptureBridge />
       <SheetProbe />
       <SpacetimeSheet />
+      <WaveVolume />
       <BlackHolePair />
       <OrbitalTrails />
       <Controls />

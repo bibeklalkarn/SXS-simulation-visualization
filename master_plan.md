@@ -358,6 +358,13 @@ Validate against **`SXS:BBH:0305`** (and one precessing + one eccentric preset) 
 Decided: instead of Vercel Blob + Modal, the browser downloads Horizons/Strain/metadata directly from the SXS data host
 (only a redirect lookup runs server-side, `/api/sxs-url`), decodes and converts them in a Web Worker, and caches the
 finished ~1 MB bundle in IndexedDB. Implemented in `src/lib/sxs/`; format notes in `docs/sxs-format.md`; parity with the
-Python worker verified on SXS:BBH:0305. Catalog browser: `CatalogBrowser`. The 87 older single-resolution sims (no `LevN:` prefix) are supported too (all 3754). Not yet: a parity run on precessing/eccentric sims against Python, CCE waveforms.
+Python worker verified on SXS:BBH:0305. Catalog browser: `CatalogBrowser`. The 87 older single-resolution sims (no `LevN:` prefix) are supported too (all 3754). TS-vs-Python bundle parity now also verified on precessing (4044), eccentric (0324), 3622, 0389 and 0178 (`tests/sxs/process.local.test.ts`, env-gated). Not supported: CCE waveforms (extrapolated N=2 only).
 
 Plots can be switched between geometric (M) and SI units (ms, km, Hz, M☉; strain quoted at 100 Mpc) with the toggle above the plot dock; the scale follows the total-mass slider.
+
+## Final status (v1 complete)
+- **GPU-vs-CPU sheet test:** `?probe=1` registers `window.__probeSheet` (`SheetProbe.tsx`), which runs the real sheet vertex shader into a float render target and compares it with `sheetWave`. Two Playwright specs (planar 0305, precessing 4044; all three polarizations, inspiral → ringdown) agree to 1e-3 of the peak amplitude (float32 noise).
+- **Quality tier:** the low-power tier uses a 192×90 sheet (4× fewer vertices than 384×180), which stands in for the plan's 128² tier.
+- **Payload:** first-load JS is ~276 KB gzipped (budget 350 KB) after replacing `@react-three/drei` (`Stars`, `OrbitControls`) with three's own `OrbitControls` and a small starfield. h5wasm (~1.1 MB gz) loads only when a non-preset simulation is requested.
+- **Not measured:** Lighthouse (no automated run available in the dev environment); run it against the deployed URL.
+- **Out of scope (post-v1):** CCE waveforms, true apparent-horizon shapes (§13.3), adaptive grid for long runs.

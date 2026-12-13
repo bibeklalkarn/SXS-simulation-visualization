@@ -1,14 +1,15 @@
 "use client";
-import { useEffect, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { OrbitControls, Stars } from "@react-three/drei";
-import type * as THREE from "three";
+import * as THREE from "three";
+import { OrbitControls as ThreeOrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { useSimStore } from "@/store/useSimStore";
 import { useViewStore } from "@/store/useViewStore";
 import { SimDriver } from "./SimDriver";
 import { BlackHolePair } from "./BlackHolePair";
 import { OrbitalTrails } from "./OrbitalTrails";
 import { SpacetimeSheet } from "./SpacetimeSheet";
+import { SheetProbe } from "./SheetProbe";
 import { liveSample } from "@/lib/liveSample";
 import { sampleAt, createSample } from "@/lib/sxsLoader";
 import { captureApi } from "@/lib/capture";
@@ -81,6 +82,39 @@ function CaptureBridge() {
   return null;
 }
 
+/** Static background stars on a shell (replaces drei's <Stars>: keeps the first-load JS small). */
+function Starfield({ count }: { count: number }) {
+  const geometry = useMemo(() => {
+    const pos = new Float32Array(count * 3);
+    let seed = 12345; // deterministic, so the sky is identical on every load
+    const rnd = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
+    for (let i = 0; i < count; i++) {
+      const u = 2 * rnd() - 1, a = 2 * Math.PI * rnd(), r = 600 + 100 * rnd(), q = Math.sqrt(1 - u * u);
+      pos.set([r * q * Math.cos(a), r * q * Math.sin(a), r * u], 3 * i);
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+    return g;
+  }, [count]);
+  useEffect(() => () => geometry.dispose(), [geometry]);
+  return <points geometry={geometry} frustumCulled={false}><pointsMaterial color="#cfd8ff" size={1.4} sizeAttenuation={false} transparent opacity={0.8} depthWrite={false} /></points>;
+}
+
+/** Orbit controls registered as the R3F default controls (what drei's makeDefault did). */
+function Controls() {
+  const camera = useThree((st) => st.camera);
+  const dom = useThree((st) => st.gl.domElement);
+  const set = useThree((st) => st.set);
+  useEffect(() => {
+    const c = new ThreeOrbitControls(camera, dom);
+    c.enableDamping = true; c.dampingFactor = 0.08; c.minDistance = 4; c.maxDistance = 400;
+    set({ controls: c });
+    return () => { c.dispose(); set({ controls: null }); };
+  }, [camera, dom, set]);
+  useFrame((st) => { (st.controls as unknown as ThreeOrbitControls | null)?.update(); });
+  return null;
+}
+
 export function SimulationCanvas() {
   const lowPower = useViewStore((s) => s.lowPower);
   return (
@@ -90,14 +124,15 @@ export function SimulationCanvas() {
       gl={{ antialias: !lowPower }}
     >
       <color attach="background" args={["#02030a"]} />
-      <Stars radius={600} depth={100} count={lowPower ? 1500 : 4000} factor={6} fade speed={0} />
+      <Starfield count={lowPower ? 1500 : 4000} />
       <SimDriver />
       <CameraRig />
       <CaptureBridge />
+      <SheetProbe />
       <SpacetimeSheet />
       <BlackHolePair />
       <OrbitalTrails />
-      <OrbitControls makeDefault enableDamping dampingFactor={0.08} minDistance={4} maxDistance={400} />
+      <Controls />
     </Canvas>
   );
 }

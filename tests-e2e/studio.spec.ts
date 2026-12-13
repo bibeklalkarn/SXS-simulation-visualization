@@ -126,3 +126,27 @@ test("SI toggle relabels the plots and scrubbing still maps to the same simulati
   await page.getByRole("button", { name: "Geometric (M)" }).click();
   await expect(page.getByText(/separation d \(M\)/)).toBeVisible();
 });
+
+// GPU-vs-CPU: the real sheet vertex shader (float render target readback) must match the TS reference.
+for (const [sim, tOff] of [["SXS:BBH:0305", 0], ["SXS:BBH:4044", 0]] as const) {
+  test(`sheet shader matches the CPU reference (${sim})`, async ({ page }) => {
+    await page.goto(`/?sim=${sim}&t=${tOff}&probe=1`);
+    await ready(page);
+    await page.waitForFunction(() => typeof window.__probeSheet === "function");
+    const out = await page.evaluate(() => {
+      const pts: [number, number][] = [];
+      for (let i = 0; i < 120; i++) { const r = 12 + (i * 97) % 100, a = i * 2.399963; pts.push([r * Math.cos(a), r * Math.sin(a)]); }
+      const { t0, tPeak } = window.__probeSheet!(pts, 0, 0);
+      const times = [t0 + 30, t0 + 400, tPeak - 600, tPeak - 100, tPeak, tPeak + 60, tPeak + 300];
+      return [0, 1, 2].flatMap((pol) => times.map((t) => {
+        const o = window.__probeSheet!(pts, t, pol as 0 | 1 | 2);
+        const scale = Math.max(...o.cpu.map(Math.abs));
+        const err = Math.max(...o.gpu.map((g, i) => Math.abs(g - o.cpu[i])));
+        return { pol, t, scale, err };
+      }));
+    });
+    expect(Math.max(...out.map((o) => o.scale))).toBeGreaterThan(0);
+    const peak = Math.max(...out.map((o) => o.scale)); // float32 noise is relative to the loudest sample, not the quiet ones
+    for (const o of out) expect(o.err, JSON.stringify(o)).toBeLessThanOrEqual(1e-3 * peak);
+  });
+}

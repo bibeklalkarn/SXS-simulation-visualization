@@ -12,7 +12,7 @@ import { gwSheetFrag, gwSheetVert } from "./shaders/gwSheet";
 const RADIUS = 120;
 const INNER = 10; // near-zone mask radius (M): the 1/r radiative field is not valid inside
 
-function makeMaterial(sim: Sim) {
+export function makeMaterial(sim: Sim) {
   const tex = packSheetTextures(sim).map(({ data, width, rows }) => {
     const t = new THREE.DataTexture(data, width, rows, THREE.RGBAFormat, THREE.FloatType);
     t.minFilter = t.magFilter = THREE.NearestFilter; // manual lerp in GLSL (no OES_texture_float_linear)
